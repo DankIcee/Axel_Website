@@ -1,37 +1,28 @@
-import type { Metadata } from 'next'
-import { Space_Grotesk, Inter } from 'next/font/google'
+import type { Metadata, Viewport } from 'next'
+import { Navigation } from '@/components/navigation'
+import { Footer } from '@/components/footer'
 import './globals.css'
 
-const spaceGrotesk = Space_Grotesk({
-  subsets: ['latin'],
-  variable: '--font-display',
-  display: 'swap',
-})
-
-const inter = Inter({
-  subsets: ['latin'],
-  variable: '--font-sans',
-  display: 'swap',
-})
-
 export const metadata: Metadata = {
-  title: 'Asyxa | Elite Development Agency',
-  description: 'Building the future of digital experiences. Silicon Valley meets high-end design studio.',
-  keywords: ['web development', 'mobile apps', 'design', 'agency', 'next.js', 'react'],
-  icons: {
-    icon: '/favicon.png',
-  },
+  title: 'Asyxa | Websites, ERP, CRM and apps',
+  description:
+    'Asyxa builds websites and online shops, implements Odoo and Zoho ERP and CRM, and develops apps and AI tools for growing businesses.',
+  keywords: ['Odoo implementation', 'Zoho CRM', 'amoCRM', 'ERP', 'Shopify', 'WordPress', 'web development', 'mobile apps'],
+  icons: { icon: '/favicon.png' },
 }
 
-export default function RootLayout({
-  children,
-}: {
-  children: React.ReactNode
-}) {
+export const viewport: Viewport = {
+  themeColor: '#ffffff',
+  viewportFit: 'cover',
+}
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${inter.variable} ${spaceGrotesk.variable}`}>
-      <body className="font-sans antialiased noise-texture min-h-screen">
-        {children}
+    <html lang="en">
+      <body className="font-sans min-h-screen pb-[calc(4.5rem+env(safe-area-inset-bottom))] md:pb-0">
+        <Navigation />
+        <main>{children}</main>
+        <Footer />
       </body>
     </html>
   )

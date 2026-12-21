@@ -1,328 +1,177 @@
 'use client'
 
-import { useState } from 'react'
-import { motion, AnimatePresence } from 'framer-motion'
+import { useEffect, useState } from 'react'
+import Link from 'next/link'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
-import * as z from 'zod'
-import Link from 'next/link'
-import { Navigation } from '@/components/navigation'
-import { Footer } from '@/components/footer'
+import { z } from 'zod'
+import { Check, Loader2 } from 'lucide-react'
+import { serviceOptions, budgetOptions, photos } from '@/lib/content'
+import { PageHero } from '@/components/blocks'
+import { cn } from '@/lib/utils'
 
 const formSchema = z.object({
-  name: z.string().min(2),
-  email: z.string().email(),
+  name: z.string().min(2, 'Please enter your name.'),
+  email: z.string().email('Please enter a valid email.'),
   company: z.string().optional(),
   phone: z.string().optional(),
-  service: z.string().min(1),
-  budget: z.string().min(1),
-  message: z.string().min(10),
+  service: z.string().min(1, 'Choose what you need.'),
+  budget: z.string().min(1, 'Choose a budget range.'),
+  message: z.string().min(10, 'A sentence or two helps us prepare.'),
 })
 
 type FormData = z.infer<typeof formSchema>
 
-const services = ['Website Dev (WordPress, Framer etc.)', 'Mobile App', 'AI Apps', 'Automation', 'Other', 'Consulting']
-const budgets = ['$0 - $1K', '$1K - $2.5K', '$2.5K - $5K', '$5K - $10K', '$10K - $20K']
+const field =
+  'w-full rounded-xl border bg-white px-4 py-3 text-[17px] outline-none transition-shadow placeholder:text-muted-foreground focus:border-primary focus:shadow-[0_0_0_4px_hsl(var(--primary)/0.12)]'
 
-export default function ContactV2() {
-  const [step, setStep] = useState(1)
-  const [isSubmitting, setIsSubmitting] = useState(false)
-  const [isSuccess, setIsSuccess] = useState(false)
+function Choice({ options, value, onPick, label }: { options: string[]; value?: string; onPick: (v: string) => void; label: string }) {
+  return (
+    <div role="radiogroup" aria-label={label} className="flex flex-wrap gap-2">
+      {options.map((o) => (
+        <button
+          key={o}
+          type="button"
+          role="radio"
+          aria-checked={value === o}
+          onClick={() => onPick(o)}
+          className={cn('chip', value === o && '!border-primary bg-primary/[0.06] !text-primary')}
+        >
+          {o}
+        </button>
+      ))}
+    </div>
+  )
+}
 
+function FieldError({ msg }: { msg?: string }) {
+  return msg ? <p className="mt-2 text-[13px] text-red-600">{msg}</p> : null
+}
+
+export default function Contact() {
+  const [status, setStatus] = useState<'idle' | 'sending' | 'sent' | 'error'>('idle')
   const {
     register,
     handleSubmit,
     setValue,
     watch,
     formState: { errors },
-  } = useForm<FormData>({
-    resolver: zodResolver(formSchema),
-  })
+  } = useForm<FormData>({ resolver: zodResolver(formSchema), defaultValues: { service: '', budget: '' } })
 
-  const selectedService = watch('service')
-  const selectedBudget = watch('budget')
+  // Prefill from the home page's "Tell us about your project" box
+  useEffect(() => {
+    const q = new URLSearchParams(window.location.search)
+    const brief = q.get('brief')
+    const service = q.get('service')
+    if (brief) setValue('message', brief)
+    if (service && serviceOptions.includes(service)) setValue('service', service)
+  }, [setValue])
 
   const onSubmit = async (data: FormData) => {
-    setIsSubmitting(true)
-
+    setStatus('sending')
     try {
-      const response = await fetch('/api/send-email', {
+      const res = await fetch('/api/send-email', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(data),
       })
-
-      if (!response.ok) throw new Error('Failed')
-      setIsSuccess(true)
-    } catch (error) {
-      alert('Failed to send. Please try again.')
-    } finally {
-      setIsSubmitting(false)
+      if (!res.ok) throw new Error('Failed')
+      setStatus('sent')
+    } catch {
+      setStatus('error')
     }
   }
 
-  if (isSuccess) {
+  if (status === 'sent') {
     return (
-      <>
-        <Navigation />
-        <main className="min-h-screen bg-[#0a0a0a] flex items-center justify-center p-6">
-          <motion.div
-            initial={{ opacity: 0, scale: 0.9 }}
-            animate={{ opacity: 1, scale: 1 }}
-            className="text-center max-w-2xl"
-          >
-            <motion.div
-              initial={{ scale: 0 }}
-              animate={{ scale: 1 }}
-              transition={{ delay: 0.2, type: "spring" }}
-              className="w-24 h-24 mx-auto mb-8 border-4 border-[#6366f1] rounded-full flex items-center justify-center"
-            >
-              <span className="text-5xl">✓</span>
-            </motion.div>
-
-            <h1 className="font-display text-6xl font-bold text-white mb-4">
-              Message Sent
-            </h1>
-
-            <p className="text-xl text-zinc-400 mb-8">
-              We'll review your project and get back to you within 24 hours.
-            </p>
-
-            <Link href="/">
-              <button className="px-8 py-4 bg-[#6366f1] text-white font-medium">
-                Back to Home
-              </button>
-            </Link>
-          </motion.div>
-        </main>
-        <Footer />
-      </>
+      <section className="flex min-h-[80vh] items-center justify-center px-6 pb-24 pt-32 text-center">
+        <div className="max-w-md">
+          <span className="mx-auto mb-6 flex h-16 w-16 items-center justify-center rounded-full bg-[#28c840] text-white">
+            <Check className="h-8 w-8" strokeWidth={2.5} aria-hidden />
+          </span>
+          <h1 className="text-headline">Thank you.</h1>
+          <p className="text-lead mt-4 text-muted-foreground">Your message is on its way. We&apos;ll be in touch soon.</p>
+          <Link href="/" className="btn-secondary mt-8">Back to home</Link>
+        </div>
+      </section>
     )
   }
 
   return (
     <>
-      <Navigation />
-      <main className="min-h-screen bg-[#0a0a0a] flex items-center justify-center p-6">
-        <div className="w-full max-w-4xl">
-        {/* Header */}
-        <Link href="/">
-          <motion.button
-            whileHover={{ x: -4 }}
-            className="flex items-center gap-2 text-zinc-400 hover:text-white transition-colors mb-12"
-          >
-            <span className="text-2xl">←</span>
-            <span>Back</span>
-          </motion.button>
-        </Link>
+    <PageHero
+      eyebrow="Start a project"
+      title="Tell us what you’re building."
+      intro="A few details help us come back with a useful answer and a clear quote."
+      image={photos.officeWoman}
+    />
+    <section className="px-6 py-20 sm:py-24">
+      <div className="mx-auto max-w-2xl">
+        <p className="mb-8 text-center text-[15px] text-muted-foreground">
+          Prefer email? <a href="mailto:contact@asyxa.com" className="text-primary hover:underline">contact@asyxa.com</a>
+        </p>
+        <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-10">
+          <fieldset className="card space-y-4 p-6 sm:p-8">
+            <legend className="sr-only">About you</legend>
+            <h2 className="text-[19px] font-semibold tracking-tight">About you</h2>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div>
+                <label htmlFor="name" className="sr-only">Name</label>
+                <input id="name" placeholder="Name" autoComplete="name" className={field} {...register('name')} aria-invalid={!!errors.name} />
+                <FieldError msg={errors.name?.message} />
+              </div>
+              <div>
+                <label htmlFor="email" className="sr-only">Email</label>
+                <input id="email" type="email" placeholder="Email" autoComplete="email" className={field} {...register('email')} aria-invalid={!!errors.email} />
+                <FieldError msg={errors.email?.message} />
+              </div>
+              <div>
+                <label htmlFor="company" className="sr-only">Company (optional)</label>
+                <input id="company" placeholder="Company (optional)" autoComplete="organization" className={field} {...register('company')} />
+              </div>
+              <div>
+                <label htmlFor="phone" className="sr-only">Phone (optional)</label>
+                <input id="phone" type="tel" placeholder="Phone (optional)" autoComplete="tel" className={field} {...register('phone')} />
+              </div>
+            </div>
+          </fieldset>
 
-        <div className="mb-16">
-          <div className="flex items-center gap-3 mb-8">
-            <div className="w-2 h-2 rounded-full bg-[#6366f1]" />
-            <span className="text-sm tracking-[0.2em] uppercase text-zinc-500">
-              Let's Talk
-            </span>
-          </div>
+          <fieldset className="card space-y-4 p-6 sm:p-8">
+            <legend className="sr-only">Your project</legend>
+            <h2 className="text-[19px] font-semibold tracking-tight">What do you need?</h2>
+            <Choice label="Service" options={serviceOptions} value={watch('service')} onPick={(v) => setValue('service', v, { shouldValidate: true })} />
+            <FieldError msg={errors.service?.message} />
 
-          <h1 className="font-display text-[clamp(3rem,10vw,10rem)] font-black leading-[0.85] tracking-tighter text-white mb-6">
-            Start a<br/>Project
-          </h1>
+            <h2 className="pt-4 text-[19px] font-semibold tracking-tight">Budget</h2>
+            <Choice label="Budget" options={budgetOptions} value={watch('budget')} onPick={(v) => setValue('budget', v, { shouldValidate: true })} />
+            <FieldError msg={errors.budget?.message} />
 
-          <p className="text-xl text-zinc-400">
-            Tell us what you need. We'll make it happen.
-          </p>
-        </div>
+            <h2 className="pt-4 text-[19px] font-semibold tracking-tight">
+              <label htmlFor="message">Project details</label>
+            </h2>
+            <textarea
+              id="message"
+              rows={5}
+              placeholder="Goals, timeline, links to anything similar you like…"
+              className={cn(field, 'resize-none')}
+              {...register('message')}
+              aria-invalid={!!errors.message}
+            />
+            <FieldError msg={errors.message?.message} />
+          </fieldset>
 
-        {/* Form */}
-        <form onSubmit={handleSubmit(onSubmit)} className="space-y-12">
-          {/* Step 1: Basics */}
-          <AnimatePresence mode="wait">
-            {step === 1 && (
-              <motion.div
-                key="step1"
-                initial={{ opacity: 0, x: 20 }}
-                animate={{ opacity: 1, x: 0 }}
-                exit={{ opacity: 0, x: -20 }}
-                className="space-y-8"
-              >
-                <div className="grid md:grid-cols-2 gap-8">
-                  <div>
-                    <label className="block text-sm uppercase tracking-wider text-zinc-600 mb-3">
-                      Name *
-                    </label>
-                    <input
-                      {...register('name')}
-                      className="w-full bg-transparent border-b-2 border-zinc-800 focus:border-[#6366f1] outline-none text-2xl text-white py-3 transition-colors"
-                      placeholder="John Doe"
-                    />
-                    {errors.name && <p className="text-red-500 text-sm mt-2">Required</p>}
-                  </div>
+          {status === 'error' && (
+            <p role="alert" className="rounded-xl bg-red-50 px-4 py-3 text-[15px] text-red-700">
+              That didn&apos;t send. Please try again, or email contact@asyxa.com.
+            </p>
+          )}
 
-                  <div>
-                    <label className="block text-sm uppercase tracking-wider text-zinc-600 mb-3">
-                      Email *
-                    </label>
-                    <input
-                      {...register('email')}
-                      type="email"
-                      className="w-full bg-transparent border-b-2 border-zinc-800 focus:border-[#6366f1] outline-none text-2xl text-white py-3 transition-colors"
-                      placeholder="john@company.com"
-                    />
-                    {errors.email && <p className="text-red-500 text-sm mt-2">Invalid email</p>}
-                  </div>
-                </div>
-
-                <div className="grid md:grid-cols-2 gap-8">
-                  <div>
-                    <label className="block text-sm uppercase tracking-wider text-zinc-600 mb-3">
-                      Company (Optional)
-                    </label>
-                    <input
-                      {...register('company')}
-                      className="w-full bg-transparent border-b-2 border-zinc-800 focus:border-[#6366f1] outline-none text-2xl text-white py-3 transition-colors"
-                      placeholder="Acme Inc."
-                    />
-                  </div>
-
-                  <div>
-                    <label className="block text-sm uppercase tracking-wider text-zinc-600 mb-3">
-                      Phone (Optional)
-                    </label>
-                    <input
-                      {...register('phone')}
-                      type="tel"
-                      className="w-full bg-transparent border-b-2 border-zinc-800 focus:border-[#6366f1] outline-none text-2xl text-white py-3 transition-colors"
-                      placeholder="+1 (555) 000-0000"
-                    />
-                  </div>
-                </div>
-              </motion.div>
-            )}
-
-            {/* Step 2: Service */}
-            {step === 2 && (
-              <motion.div
-                key="step2"
-                initial={{ opacity: 0, x: 20 }}
-                animate={{ opacity: 1, x: 0 }}
-                exit={{ opacity: 0, x: -20 }}
-              >
-                <label className="block text-sm uppercase tracking-wider text-zinc-600 mb-6">
-                  What do you need? *
-                </label>
-
-                <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
-                  {services.map((service) => (
-                    <motion.button
-                      key={service}
-                      type="button"
-                      onClick={() => setValue('service', service)}
-                      whileHover={{ scale: 1.02 }}
-                      whileTap={{ scale: 0.98 }}
-                      className={`p-6 border-2 text-left transition-all ${
-                        selectedService === service
-                          ? 'border-[#6366f1] bg-[#6366f1]/10'
-                          : 'border-zinc-800 hover:border-zinc-700'
-                      }`}
-                    >
-                      <span className="text-lg font-medium text-white">{service}</span>
-                    </motion.button>
-                  ))}
-                </div>
-                {errors.service && <p className="text-red-500 text-sm mt-4">Please select a service</p>}
-              </motion.div>
-            )}
-
-            {/* Step 3: Budget */}
-            {step === 3 && (
-              <motion.div
-                key="step3"
-                initial={{ opacity: 0, x: 20 }}
-                animate={{ opacity: 1, x: 0 }}
-                exit={{ opacity: 0, x: -20 }}
-              >
-                <label className="block text-sm uppercase tracking-wider text-zinc-600 mb-6">
-                  Budget Range *
-                </label>
-
-                <div className="grid grid-cols-2 gap-4">
-                  {budgets.map((budget) => (
-                    <motion.button
-                      key={budget}
-                      type="button"
-                      onClick={() => setValue('budget', budget)}
-                      whileHover={{ scale: 1.02 }}
-                      whileTap={{ scale: 0.98 }}
-                      className={`p-8 border-2 text-center transition-all ${
-                        selectedBudget === budget
-                          ? 'border-[#6366f1] bg-[#6366f1]/10'
-                          : 'border-zinc-800 hover:border-zinc-700'
-                      }`}
-                    >
-                      <span className="text-2xl font-bold text-white">{budget}</span>
-                    </motion.button>
-                  ))}
-                </div>
-                {errors.budget && <p className="text-red-500 text-sm mt-4">Please select a budget</p>}
-              </motion.div>
-            )}
-
-            {/* Step 4: Message */}
-            {step === 4 && (
-              <motion.div
-                key="step4"
-                initial={{ opacity: 0, x: 20 }}
-                animate={{ opacity: 1, x: 0 }}
-                exit={{ opacity: 0, x: -20 }}
-              >
-                <label className="block text-sm uppercase tracking-wider text-zinc-600 mb-3">
-                  Tell us about your project *
-                </label>
-                <textarea
-                  {...register('message')}
-                  rows={8}
-                  className="w-full bg-transparent border-2 border-zinc-800 focus:border-[#6366f1] outline-none text-lg text-white p-6 transition-colors resize-none"
-                  placeholder="What are you building? What problems are you solving?"
-                />
-                {errors.message && <p className="text-red-500 text-sm mt-2">At least 10 characters</p>}
-              </motion.div>
-            )}
-          </AnimatePresence>
-
-          {/* Navigation */}
-          <div className="flex items-center justify-between pt-8 border-t border-zinc-800">
-            {step > 1 && (
-              <button
-                type="button"
-                onClick={() => setStep(step - 1)}
-                className="px-8 py-4 border border-zinc-800 hover:border-[#6366f1] text-white transition-colors"
-              >
-                Back
-              </button>
-            )}
-
-            {step < 4 ? (
-              <button
-                type="button"
-                onClick={() => setStep(step + 1)}
-                className="ml-auto px-8 py-4 bg-[#6366f1] text-white font-medium"
-              >
-                Continue
-              </button>
-            ) : (
-              <button
-                type="submit"
-                disabled={isSubmitting}
-                className="ml-auto px-8 py-4 bg-[#6366f1] text-white font-medium disabled:opacity-50"
-              >
-                {isSubmitting ? 'Sending...' : 'Submit'}
-              </button>
-            )}
-          </div>
+          <button type="submit" disabled={status === 'sending'} className="btn-primary w-full py-4 text-[17px] disabled:opacity-60">
+            {status === 'sending' ? <><Loader2 className="h-5 w-5 animate-spin" aria-hidden /> Sending…</> : 'Send'}
+          </button>
         </form>
-        </div>
-      </main>
-      <Footer />
+      </div>
+    </section>
     </>
   )
 }
