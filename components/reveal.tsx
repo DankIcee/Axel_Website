@@ -1,20 +1,12 @@
-'use client'
+import { cn } from '@/lib/utils'
 
-import { motion, MotionConfig } from 'framer-motion'
-
-// Fade-up on first view. Critically damped spring; reduced-motion users get no movement.
+// Fade-up as it scrolls into view, in CSS only (see .reveal in globals.css).
+// Content is visible without JavaScript; browsers without scroll timelines just show it.
 export function Reveal({ children, delay = 0, className }: { children: React.ReactNode; delay?: number; className?: string }) {
+  const start = Math.round(delay * 100)
   return (
-    <MotionConfig reducedMotion="user">
-      <motion.div
-        className={className}
-        initial={{ opacity: 0, y: 24 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true, margin: '-80px' }}
-        transition={{ type: 'spring', bounce: 0, duration: 0.7, delay }}
-      >
-        {children}
-      </motion.div>
-    </MotionConfig>
+    <div className={cn('reveal', className)} style={delay ? { animationRange: `entry ${start}% entry ${start + 45}%` } : undefined}>
+      {children}
+    </div>
   )
 }

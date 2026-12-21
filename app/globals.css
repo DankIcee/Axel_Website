@@ -125,3 +125,20 @@
     -webkit-backdrop-filter: none;
   }
 }
+
+/* Scroll-linked reveal: progressive enhancement, never hides content when unsupported */
+@keyframes reveal {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+}
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .reveal {
+      animation: reveal linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 45%;
+    }
+  }
+}
