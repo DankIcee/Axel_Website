@@ -51,7 +51,7 @@ export default async function About({ params }: LangProps) {
         </section>
       </div>
       <section className="closing wrap">
-        <RibbonSlot shape="contact" ground="#dcd8f6" className="closing-slot" />
+        <RibbonSlot shape="contact" ground="#dcd8f6" still className="closing-slot" />
         <div className="closing-copy">
           <h2 className="h1">{t('Step one is a message')}</h2>
           <div className="actions">

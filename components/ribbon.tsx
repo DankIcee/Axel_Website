@@ -1,6 +1,6 @@
 'use client'
 
-import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
+import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react'
 import { Ribbon, type Slot } from '@/lib/ribbon'
 import type { ShapeName } from '@/lib/shapes'
 import { Glyph } from './glyph'
@@ -41,6 +41,18 @@ export function RibbonProvider({ children }: { children: ReactNode }) {
   )
 }
 
+const PHONE = '(max-width: 820px)'
+const usePhone = () =>
+  useSyncExternalStore(
+    (changed) => {
+      const query = matchMedia(PHONE)
+      query.addEventListener('change', changed)
+      return () => query.removeEventListener('change', changed)
+    },
+    () => matchMedia(PHONE).matches,
+    () => false,
+  )
+
 type SlotProps = {
   shape: ShapeName
   /** Shows the developers' portraits in place of the ribbon. */
@@ -49,11 +61,14 @@ type SlotProps = {
   ground?: string
   dark?: boolean
   priority?: number
+  /** On phones, a picture of the shape (public/shapes) on its own ground, so scrolling never redraws anything. */
+  still?: boolean
   className?: string
 }
 
-export function RibbonSlot({ shape, face = false, ground = 'var(--fog)', dark = false, priority = 0, className = '' }: SlotProps) {
-  const ribbon = useContext(RibbonContext)
+export function RibbonSlot({ shape, face = false, ground = 'var(--fog)', dark = false, priority = 0, still = false, className = '' }: SlotProps) {
+  const engine = useContext(RibbonContext)
+  const ribbon = usePhone() && still ? null : engine
   const el = useRef<HTMLDivElement>(null)
   const slot = useRef<Slot | null>(null)
 
@@ -67,15 +82,20 @@ export function RibbonSlot({ shape, face = false, ground = 'var(--fog)', dark = 
   }, [ribbon])
 
   useEffect(() => {
-    if (!slot.current) return
+    if (!ribbon || !slot.current) return
     Object.assign(slot.current, { shape, ground, dark, priority })
-    ribbon?.wake()
+    ribbon.wake()
   }, [ribbon, shape, ground, dark, priority])
 
   return (
-    <div ref={el} className={`slot ${className}`} data-face={face} aria-hidden="true">
+    <div ref={el} className={`slot ${className}`} data-face={face} data-still={still} data-dark={dark} aria-hidden="true">
+      {/* The page starts in its own colour, which Safari also uses around the page. */}
+      {!still && <style>{`:root { --ground: ${ground === 'var(--fog)' ? '#eceef4' : ground} }`}</style>}
+      {still && <span className="slot-ground" style={{ background: ground }} />}
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      {face ? <img src="/portraits.webp?v=2" width={1240} height={695} alt="" className="slot-face" /> : <Glyph name={shape} className="slot-flat" />}
+      {still && !face && <img src={`/shapes/${shape}.webp`} width={420} height={420} alt="" loading="lazy" className="slot-still" />}
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      {face ? <img src="/portraits.webp?v=2" width={1240} height={695} alt="" loading={still ? 'lazy' : undefined} className="slot-face" /> : <Glyph name={shape} className="slot-flat" />}
     </div>
   )
 }

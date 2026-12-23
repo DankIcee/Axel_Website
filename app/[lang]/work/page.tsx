@@ -26,7 +26,7 @@ export default async function Work({ params }: LangProps) {
         </div>
       </div>
       <section className="closing wrap">
-        <RibbonSlot shape="confidential" ground="#171b47" dark className="closing-slot" />
+        <RibbonSlot shape="confidential" ground="#171b47" dark still className="closing-slot" />
         <div className="closing-copy">
           <h2 className="h1">{t('Some work we cannot show you')}</h2>
           <p className="lead">{t('Some clients ask us to keep their project to ourselves, so it will never appear on this page.')}</p>

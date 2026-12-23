@@ -122,7 +122,7 @@ export default async function ServicePage({ params }: Props) {
           <span>{t('Next service')}</span>
           <h2 className="h1">{t(next.name)}</h2>
         </div>
-        <RibbonSlot shape={next.shape} face={next.face} ground={next.ground} dark={next.dark} className="next-slot" />
+        <RibbonSlot shape={next.shape} face={next.face} ground={next.ground} dark={next.dark} still className="next-slot" />
       </Link>
     </>
   )

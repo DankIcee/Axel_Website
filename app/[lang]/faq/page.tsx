@@ -40,7 +40,7 @@ export default async function Faq({ params }: LangProps) {
         </div>
       </div>
       <section className="closing wrap">
-        <RibbonSlot shape="contact" ground="#dcd8f6" className="closing-slot" />
+        <RibbonSlot shape="contact" ground="#dcd8f6" still className="closing-slot" />
         <div className="closing-copy">
           <h2 className="h1">{t('Still wondering about something?')}</h2>
           <div className="actions"><Link href="/contact" className="button">{t('Ask us')}</Link><Link href="/book" className="button button-quiet">{t('Book a call')}</Link></div>

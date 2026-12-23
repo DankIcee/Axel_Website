@@ -56,7 +56,7 @@ export default async function Home({ params }: LangProps) {
       </div>
 
       <section className="closing wrap">
-        <RibbonSlot shape="contact" ground="#dcd8f6" className="closing-slot" />
+        <RibbonSlot shape="contact" ground="#dcd8f6" still className="closing-slot" />
         <div className="closing-copy">
           <h2 className="h1">{t('Tell us what you need built')}</h2>
           <p className="lead">{t('A few lines are enough to start. Quick turnaround is part of how we work.')}</p>
