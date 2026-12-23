@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
+    "build": "opennextjs-cloudflare build && opennextjs-cloudflare populateCache local",
     "start": "next start",
     "typecheck": "tsc --noEmit",
     "glyphs": "node --experimental-strip-types scripts/glyphs.ts",
@@ -16,9 +16,11 @@
     "react-dom": "^19.3.1"
   },
   "devDependencies": {
+    "@opennextjs/cloudflare": "^1.21.2",
     "@types/node": "^26.6.12",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
-    "typescript": "^7.1.2"
+    "typescript": "^7.1.2",
+    "wrangler": "^4.177.0"
   }
 }
