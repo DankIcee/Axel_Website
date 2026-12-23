@@ -121,7 +121,7 @@ export const SERVICES: Service[] = [
     slug: 'mobile',
     name: 'Mobile apps',
     short: 'iPhone and Android apps, native or from one shared codebase, connected to the systems you already run.',
-    title: 'Mobile apps for iPhone and Android',
+    title: 'Mobile applications, engineered for iOS and Android',
     search: 'Mobile app development for iOS and Android',
     lead: 'We design, build and publish apps for iOS and Android, and connect them to your shop, your ERP or your CRM so they are never on their own.',
     ground: '#f6dccb',
@@ -130,7 +130,7 @@ export const SERVICES: Service[] = [
     chips: ['iOS', 'Swift', 'Android', 'Kotlin', 'Flutter', 'React Native'],
     tech: ['mobile'],
     demo: {
-      title: 'Put an app together',
+      title: 'See your app before we build it',
       text: 'Pick what your customers should be able to do. The phone updates as you choose.',
     },
     detailTitle: 'Ways to build it',
@@ -218,6 +218,9 @@ export const SERVICES: Service[] = [
 
 export const service = (slug: Service['slug']) => SERVICES.find((s) => s.slug === slug)!
 
+/** A picture in public/work. `phone` ones are 520 by 1125, the rest are 16 by 10. */
+export type Shot = { src: string; text: string; phone?: boolean }
+
 export type Project = {
   id: 'shipcomarine' | 'naas' | 'sierra' | 'immune'
   name: string
@@ -225,6 +228,14 @@ export type Project = {
   text: string
   status: 'Completed' | 'Under development'
   ground: string
+  /** One line under the name on the project's own page. */
+  headline?: string
+  client?: string
+  link?: string
+  /** The first is the main picture. Projects without any use a drawing. */
+  shots?: Shot[]
+  /** Before and after. `size` is the length of the bar, in percent. */
+  results?: { title: string; note?: string; rows: { name: string; bars: { name: string; value: string; size: number }[] }[] }
   /** What the project had to do, in more detail. */
   points: { name: string; text: string }[]
   /** Names from lib/tech.ts where possible, so logos appear. */
@@ -232,20 +243,90 @@ export type Project = {
   service: Service['slug']
 }
 
-// From Asyxa's earlier website. The figures published there are left out until confirmed.
 export const PROJECTS: Project[] = [
   {
     id: 'shipcomarine',
     name: 'Shipcomarine',
-    kind: 'Maritime logistics platform',
-    text: 'A platform for following a fleet in real time, with the analytics to see how it is performing.',
+    kind: 'Marine supply website',
+    headline: 'A ship supplier that clients find on their own',
+    text: 'The website of a Dubai ship supplier, built so that fleet managers find it, see what it delivers and get in touch.',
     status: 'Completed',
     ground: '#bcd3ea',
-    points: [
-      { name: 'Where every vessel is', text: 'Positions update on the page as they change, with no need to refresh.' },
-      { name: 'How the fleet is doing', text: 'Analytics sit beside the live view, so the people watching ships and the people planning them share one screen.' },
+    client: 'Shipco Marine',
+    link: 'https://shipcomarine.com',
+    shots: [
+      { src: 'shipcomarine', text: 'The home page of Shipco Marine' },
+      { src: 'shipcomarine-services', text: 'Every service has its own page' },
+      { src: 'shipcomarine-phone', text: 'The same site on a phone', phone: true },
     ],
-    tech: ['Next.js', 'PostgreSQL', 'WebSockets'],
+    results: {
+      title: 'Six times the clients',
+      rows: [
+        { name: 'Clients through the website', bars: [{ name: 'Before', value: '12', size: 16.4 }, { name: 'In 2026', value: '73+', size: 100 }] },
+      ],
+    },
+    points: [
+      { name: 'What and where, first', text: 'Ships order under time pressure. The site answers two questions straight away: what Shipco supplies, and in which ports.' },
+      { name: 'First on Google', text: 'We rebuilt the pages around what fleet managers search for. The better SEO took the site to first place on Google, and new enquiries followed.' },
+      { name: 'One tap to a person', text: 'WhatsApp, email and phone are always within reach, on a computer and on deck.' },
+    ],
+    tech: ['WordPress', 'Elementor', 'PHP', 'SEO', 'Cloudflare'],
+    service: 'websites',
+  },
+  {
+    id: 'sierra',
+    name: 'Sierra',
+    kind: 'AI recruitment tool',
+    headline: 'From up to three hours per CV to eight seconds',
+    text: 'An AI tool that turns any candidate’s CV into a finished, branded Word document in eight seconds.',
+    status: 'Completed',
+    ground: '#c5e3de',
+    client: 'NAAS Group',
+    shots: [
+      { src: 'sierra', text: 'Upload a CV, choose a form, press one button' },
+      { src: 'sierra-output', text: 'Sample output for a made-up candidate' },
+      { src: 'sierra-booking', text: 'Room booking, designed for the same login' },
+      { src: 'sierra-documents', text: 'A library for original and finished CVs' },
+    ],
+    results: {
+      title: '98% cheaper per CV',
+      note: 'The outside cost is $300 divided by a batch of 75 CVs. Sierra’s figure is the AI cost per CV, without hosting.',
+      rows: [
+        { name: 'Cost per CV', bars: [{ name: 'Outside company', value: '$4', size: 100 }, { name: 'Sierra', value: '$0.08', size: 2 }] },
+        { name: 'Wait per CV', bars: [{ name: 'Outside company', value: '1 to 3 hours', size: 100 }, { name: 'Sierra', value: '8 seconds', size: 1 }] },
+      ],
+    },
+    points: [
+      { name: 'The need', text: 'CVs arrive in every layout imaginable. Before a client sees one, it has to be rebuilt in the firm’s own format. An outside company did that work, and each CV took one to three hours to come back.' },
+      { name: 'What we built', text: 'AI reads the CV and sorts it into sections, keeping the candidate’s own words. Sierra finds the photo, applies the NAAS template and names the file. The recruiter gets a Word document that is still easy to edit.' },
+      { name: 'Built once, not billed again', text: 'The old way charged for every batch. A batch that used to cost $300 now uses about $6 of AI.' },
+      { name: 'Private by design', text: 'CVs are personal data, so Sierra sits behind Cloudflare and every working page needs a staff login.' },
+    ],
+    tech: ['AI document reading', 'PDF', 'Microsoft Word', 'Cloudflare'],
+    service: 'ai',
+  },
+  {
+    id: 'immune',
+    name: 'Immune.ae',
+    kind: 'Shopify supplement shop',
+    headline: 'Natural health, made easy to shop',
+    text: 'A Shopify store for supplements, superfoods and skin care, where people shop by what they want to feel.',
+    status: 'Completed',
+    ground: '#d3e6c9',
+    client: 'Immune',
+    link: 'https://www.immune.ae',
+    shots: [
+      { src: 'immune', text: 'The full range, with filters beside it' },
+      { src: 'immune-goals', text: 'Best sellers, sorted by goal' },
+      { src: 'immune-phone', text: 'The same shop on a phone', phone: true },
+    ],
+    points: [
+      { name: 'Shop by goal', text: 'Most people know what they want to feel, not what the product is called. The shop starts with goals such as immunity, energy and detox.' },
+      { name: 'Quick to narrow down', text: 'Filters for brand, age group, price and availability bring the range down to the few products that fit.' },
+      { name: 'Run by the owner', text: 'Products, prices and orders live in Shopify, so the team looks after the shop without calling a developer.' },
+      { name: 'More ways to sell', text: 'Affiliates and wholesalers can sign up on the site, and a mailing list brings customers back.' },
+    ],
+    tech: ['Shopify', 'Liquid', 'Klaviyo', 'GoAffPro'],
     service: 'websites',
   },
   {
@@ -261,34 +342,6 @@ export const PROJECTS: Project[] = [
     ],
     tech: ['React', 'Node.js', 'Redis'],
     service: 'websites',
-  },
-  {
-    id: 'sierra',
-    name: 'Sierra',
-    kind: 'Digital experience',
-    text: 'A website where motion and storytelling carry the visitor through the brand.',
-    status: 'Completed',
-    ground: '#efcfd8',
-    points: [
-      { name: 'Told by scrolling', text: 'The story unfolds as the visitor moves down the page, one scene at a time.' },
-      { name: 'Movement with a purpose', text: 'Animation leads the eye to what comes next.' },
-    ],
-    tech: ['Next.js', 'Framer Motion', 'Supabase'],
-    service: 'websites',
-  },
-  {
-    id: 'immune',
-    name: 'Immune.ae',
-    kind: 'Health and supplements app',
-    text: 'A mobile app for a health and supplement brand, with recommendations that adapt to each person.',
-    status: 'Completed',
-    ground: '#bfdfd6',
-    points: [
-      { name: 'Recommendations for one person', text: 'Suggestions change with who is using the app, instead of showing everyone the same shelf.' },
-      { name: 'A shop in the pocket', text: 'The brand and its products, one tap away on the phone.' },
-    ],
-    tech: ['React Native', 'Firebase', 'Machine learning'],
-    service: 'mobile',
   },
 ]
 

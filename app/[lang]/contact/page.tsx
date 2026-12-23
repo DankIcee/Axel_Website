@@ -27,6 +27,11 @@ export default async function Contact({ params }: LangProps) {
           </a>
           <Link href="/book" className="button button-quiet">{t('Book a call')}</Link>
         </div>
+        <ol className="contact-steps" aria-label={t('What happens next')}>
+          <li>{t('We read it and reply to your email.')}</li>
+          <li>{t('We talk it through, by call or by message.')}</li>
+          <li>{t('You get a plan, a price and a date.')}</li>
+        </ol>
         <RibbonSlot shape="contact" ground="#dcd8f6" priority={1} className="contact-slot" />
       </div>
       <Suspense>

@@ -6,6 +6,7 @@ import { Footer } from '@/components/footer'
 import { JsonLd } from '@/components/json-ld'
 import { LangProvider } from '@/components/lang'
 import { Nav } from '@/components/nav'
+import { PageMotion } from '@/components/page-motion'
 import { RibbonProvider } from '@/components/ribbon'
 import { WhatsAppButton } from '@/components/whatsapp'
 import { LANGS, isLang, localPath, type Lang, type Translate } from '@/lib/i18n'
@@ -66,7 +67,7 @@ export default async function RootLayout({ children, params }: LangProps & { chi
         <RibbonProvider>
           <Nav />
           <main id="main" tabIndex={-1}>
-            {children}
+            <PageMotion>{children}</PageMotion>
           </main>
           <Footer t={t} />
           <WhatsAppButton />

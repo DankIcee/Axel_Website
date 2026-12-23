@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
-import type { ComponentType } from 'react'
+import type { ComponentType, CSSProperties } from 'react'
 import { OrderDemo } from '@/components/demos/order'
 import { PhoneDemo } from '@/components/demos/phone'
 import { PipelineDemo } from '@/components/demos/pipeline'
@@ -12,10 +12,11 @@ import { Breadcrumbs, JsonLd } from '@/components/json-ld'
 import { Link } from '@/components/lang'
 import { RibbonSlot } from '@/components/ribbon'
 import { TechList } from '@/components/tech-list'
+import { WorkPanels } from '@/components/work-panels'
 import { localPath } from '@/lib/i18n'
 import { meta, pageLang } from '@/lib/page'
-import { techGroups } from '@/lib/tech'
-import { SERVICES, SITE, type Service } from '@/lib/site'
+import { pick, techGroups } from '@/lib/tech'
+import { PROJECTS, SERVICES, SITE, type Service } from '@/lib/site'
 
 const DEMOS: Record<Service['slug'], ComponentType> = {
   websites: ShopDemo,
@@ -49,7 +50,6 @@ export default async function ServicePage({ params }: Props) {
 
   return (
     <>
-      <Breadcrumbs lang={lang} trail={[[t('Services'), '/services'], [t(s.name), `/${s.slug}`]]} />
       <JsonLd
         data={{
           '@type': 'Service',
@@ -62,8 +62,10 @@ export default async function ServicePage({ params }: Props) {
       />
       <section className="intro wrap">
         <div className="intro-copy">
+          <Breadcrumbs lang={lang} trail={[[t('Services'), '/services'], [t(s.name), `/${s.slug}`]]} />
           <h1 className="h1">{t(s.title)}</h1>
           <p className="lead">{t(s.lead)}</p>
+          {s.chips.length > 0 && <TechList items={pick(...s.chips)} />}
           <div className="actions">
             <Link href={`/contact?service=${s.slug}`} className="button">{t('Start a project')}</Link>
             <Link href="/book" className="button button-quiet">{t('Book a call')}</Link>
@@ -81,9 +83,9 @@ export default async function ServicePage({ params }: Props) {
           <Demo />
         </section>
 
-        <section className="wrap band details">
+        <section className="wrap band ways">
           <h2 className="h2">{t(s.detailTitle)}</h2>
-          <dl>
+          <dl style={{ '--card': s.dark ? '#e4e3f4' : s.ground } as CSSProperties}>
             {s.details.map((d) => (
               <div key={d.name}>
                 <dt>{t(d.name)}</dt>
@@ -92,6 +94,16 @@ export default async function ServicePage({ params }: Props) {
             ))}
           </dl>
         </section>
+
+        {PROJECTS.some((p) => p.service === s.slug) && (
+          <section className="wrap band work-band">
+            <div className="band-head">
+              <h2 className="h2">{t('Some of what we have built')}</h2>
+              <Link href="/work" className="text-link">{t('See all work')}</Link>
+            </div>
+            <WorkPanels service={s.slug} />
+          </section>
+        )}
 
         {s.tech.length > 0 && (
           <section className="wrap band details tools">

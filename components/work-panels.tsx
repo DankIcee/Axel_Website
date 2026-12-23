@@ -1,18 +1,19 @@
 'use client'
 
 import { useState } from 'react'
-import { PROJECTS } from '@/lib/site'
+import { PROJECTS, type Service } from '@/lib/site'
 import { Link, useLang } from './lang'
 import { ProjectArt } from './project-art'
 
-export function WorkPanels() {
+/** All projects, or those of one service. */
+export function WorkPanels({ service }: { service?: Service['slug'] }) {
   const { t } = useLang()
   const [open, setOpen] = useState(0)
   return (
     <div className="panels">
-      {PROJECTS.map((p, i) => (
+      {PROJECTS.filter((p) => !service || p.service === service).map((p, i) => (
         <article key={p.id} className="panel" data-open={i === open} style={{ background: p.ground }} onPointerEnter={(e) => e.pointerType === 'mouse' && setOpen(i)}>
-          <ProjectArt id={p.id} />
+          <ProjectArt p={p} morph />
           <div className="panel-copy">
             <h3>
               <button type="button" aria-expanded={i === open} aria-controls={`panel-${p.id}`} onClick={() => setOpen(i)} onFocus={() => setOpen(i)}>

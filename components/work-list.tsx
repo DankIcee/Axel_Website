@@ -2,8 +2,10 @@
 
 import { useState } from 'react'
 import { PROJECTS } from '@/lib/site'
+import { pick } from '@/lib/tech'
 import { Link, useLang } from './lang'
 import { ProjectArt } from './project-art'
+import { TechList } from './tech-list'
 
 const FILTERS = ['All', 'Completed', 'Under development'] as const
 
@@ -25,7 +27,7 @@ export function WorkList() {
         {shown.map((p) => (
           <article key={p.id} className="case">
             <div className="case-art" style={{ background: p.ground }}>
-              <ProjectArt id={p.id} />
+              <ProjectArt p={p} morph />
             </div>
             <div className="case-copy">
               <div>
@@ -34,6 +36,7 @@ export function WorkList() {
               </div>
               <p className="case-kind">{t(p.kind)}</p>
               <p>{t(p.text)}</p>
+              <TechList items={pick(...p.tech).map(([name, icon]) => [t(name), icon])} />
             </div>
           </article>
         ))}
@@ -49,7 +52,7 @@ export function WorkList() {
           </article>
         )}
       </div>
-      {filter !== 'Under development' && <p className="demo-note">{t('Illustrations, not screenshots.')}</p>}
+      {filter !== 'Under development' && <p className="demo-note">{t('Naas Trading is shown as a drawing, not a screenshot.')}</p>}
     </>
   )
 }

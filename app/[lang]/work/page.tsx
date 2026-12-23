@@ -16,7 +16,7 @@ export default async function Work({ params }: LangProps) {
       <section className="intro wrap">
         <div className="intro-copy">
           <h1 className="h1">{t('Work we can show you')}</h1>
-          <p className="lead">{t('Shipping, trading, brand and health: four finished projects from very different businesses, and a look at what is still being built.')}</p>
+          <p className="lead">{t('Shipping, trading, recruitment and health: four finished projects from very different businesses, and a look at what is still being built.')}</p>
         </div>
         <RibbonSlot shape="work" ground="#d3e2f4" priority={1} className="intro-slot" />
       </section>
