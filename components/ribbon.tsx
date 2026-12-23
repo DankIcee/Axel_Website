@@ -75,7 +75,7 @@ export function RibbonSlot({ shape, face = false, ground = 'var(--fog)', dark = 
   return (
     <div ref={el} className={`slot ${className}`} data-face={face} aria-hidden="true">
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      {face ? <img src="/portraits.webp" width={1180} height={698} alt="" className="slot-face" /> : <Glyph name={shape} className="slot-flat" />}
+      {face ? <img src="/portraits.webp?v=2" width={1240} height={695} alt="" className="slot-face" /> : <Glyph name={shape} className="slot-flat" />}
     </div>
   )
 }

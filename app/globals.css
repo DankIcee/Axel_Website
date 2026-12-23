@@ -164,6 +164,8 @@ main { overflow-x: clip; }
 .stage { display: grid; grid-template-columns: 1fr 1fr; }
 .stage-pin { z-index: -1; grid-area: 1 / 2; position: sticky; top: 0; height: 100svh; display: grid; align-items: center; }
 .stage-slot { width: 100%; height: min(38vw, 72svh); }
+/* Clear of the progress dots. */
+.stage-slot .slot-face { padding-inline: 28px; }
 .stage-dots { position: absolute; inset-inline-end: 0; top: 50%; transform: translateY(-50%); display: grid; gap: 8px; }
 .stage-dots span { width: 6px; height: 6px; border-radius: 6px; background: var(--ink); opacity: 0.22; transition: height 0.5s var(--out), opacity 0.3s; }
 .stage-dots span[data-on='true'] { height: 34px; opacity: 1; }

@@ -14,7 +14,7 @@ export function ServiceStage() {
   const [index, setIndex] = useState(0)
 
   useEffect(() => {
-    new Image().src = '/portraits.webp' // ready before the last step asks for it
+    new Image().src = '/portraits.webp?v=2' // ready before the last step asks for it
     // On phones the words sit below the ribbon, so they change over lower down.
     const line = matchMedia('(max-width: 820px)').matches ? '-56% 0px -44% 0px' : '-50% 0px -50% 0px'
     const crossing = new Set<number>()
