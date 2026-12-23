@@ -6,7 +6,7 @@ export const SITE = {
   email: 'contact@asyxa.com',
   whatsapp: '971543648580',
   /** Change it here if the Calendly link changes. The site itself always links to /book. */
-  calendly: 'https://calendly.com/yudodisakram/30min',
+  calendly: 'https://calendly.com/asyxa/30min',
   description:
     'Asyxa builds websites, ERP and CRM systems, mobile apps, AI applications and custom software for companies in the UAE, USA, UK, India, Malaysia and beyond.',
 }
